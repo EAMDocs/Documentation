@@ -20,7 +20,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark pv-topnav fixed-top">
   <div class="container-fluid px-3">
     <!-- Brand -->
-    <a class="navbar-brand d-flex align-items-center gap-2" href="index.html">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="index.html" onclick="showManualHome(event)">
       <span class="pv-logo-icon"><i class="bi bi-layers-fill"></i></span>
       <span>
         <strong>NuVision</strong>
@@ -29,21 +29,21 @@
     </a>
 
     <!-- Sidebar toggle (mobile) -->
-    <button class="navbar-toggler border-0 me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" aria-controls="sidebarOffcanvas">
+    <button class="navbar-toggler border-0 me-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarOffcanvas" aria-controls="sidebarOffcanvas" aria-label="Toggle documentation navigation">
       <i class="bi bi-list"></i>
     </button>
 
     <div class="collapse navbar-collapse">
       <!-- Search & Nav Links -->
       <div class="ms-auto d-flex align-items-center gap-2">
-        <button class="btn btn-sm btn-outline-info rounded-pill px-3" onclick="navigateTo('docs-explorer')">
+        <button class="btn btn-sm btn-outline-info rounded-pill px-3" type="button" onclick="showDocsExplorer(event)">
           <i class="bi bi-folder2-open me-1"></i>Docs Explorer
         </button>
         <div class="input-group pv-search-box">
           <span class="input-group-text bg-transparent border-0 text-white-50"><i class="bi bi-search"></i></span>
-          <input id="manualSearch" type="text" class="form-control bg-transparent border-0 text-white placeholder-white-50" placeholder="Search manual…" autocomplete="off" />
+          <input id="manualSearch" type="text" class="form-control bg-transparent border-0 text-white placeholder-white-50" placeholder="Search page…" autocomplete="off" />
         </div>
-        <a href="https://pemvish.com" target="_blank" class="btn btn-sm btn-outline-light rounded-pill px-3">
+        <a href="https://pemvish.com" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light rounded-pill px-3">
           <i class="bi bi-globe2 me-1"></i>pemvish.com
         </a>
       </div>
@@ -59,10 +59,10 @@
     <h6 class="offcanvas-title text-white d-flex align-items-center gap-2">
       <i class="bi bi-diagram-3 text-info"></i> Documentation Tree
     </h6>
-    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
   <div class="p-2 border-bottom border-secondary border-opacity-25">
-    <input type="text" id="mobileSideNavSearch" class="form-control form-control-sm pv-side-search" placeholder="Filter documentation tree..." autocomplete="off">
+    <input type="text" id="mobileSideNavSearch" class="form-control form-control-sm pv-side-search" placeholder="Filter documentation tree..." autocomplete="off" />
   </div>
   <div class="offcanvas-body p-0">
     <div id="mobileSidebarContent" class="pv-sidebar-tree"></div>
@@ -79,11 +79,11 @@
     <div class="pv-side-header">
       <div class="d-flex align-items-center justify-content-between mb-2">
         <span class="text-uppercase fw-bold text-white-50 small" style="font-size:0.65rem; letter-spacing:0.1em;">Documentation Tree</span>
-        <button id="btnToggleAllSidebar" class="btn btn-sm btn-link p-0 text-white-50 text-decoration-none small" style="font-size:0.75rem;" title="Expand or collapse all folders">
-          <i class="bi bi-arrows-expand me-1"></i>Toggle All
+        <button id="btnToggleAllSidebar" type="button" class="btn btn-sm btn-link p-0 text-white-50 text-decoration-none small" style="font-size:0.75rem;" title="Expand or collapse all folders">
+          <i class="bi bi-arrows-expand me-1"></i>Expand All
         </button>
       </div>
-      <input type="text" id="sideNavSearch" class="form-control form-control-sm pv-side-search" placeholder="Filter documentation tree..." autocomplete="off">
+      <input type="text" id="sideNavSearch" class="form-control form-control-sm pv-side-search" placeholder="Filter documentation tree..." autocomplete="off" />
     </div>
     <div id="sidebarTreeContainer" class="pv-sidebar-tree">
       <!-- Dynamically rendered hierarchical tree by manual.js -->
@@ -96,47 +96,62 @@
     <!-- COVER / LANDING -->
     <section id="cover" class="pv-section pv-cover">
       <div class="pv-cover-badge mb-3">
-        <i class="bi bi-shield-check me-2"></i>SOC 2 Compliant · Serverless SaaS
+        <i class="bi bi-shield-check me-2"></i>SOC 2 Type II Compliant · Serverless Low-Code/No-Code SaaS
       </div>
       <h1 class="display-5 fw-bold">NuVision<br><span class="text-gradient">User Manual</span></h1>
-      <p class="lead text-muted mt-3 mb-4" style="max-width:580px;">
+      <p class="lead mt-3 mb-4" style="max-width:600px; color:rgba(255,255,255,0.78);">
         The complete guide to PEMVISH NuVision — your unified command centre for
-        Enterprise Architecture, IT Asset Management, Risk &amp; Compliance,
-        and Business Portfolio Governance.
+        Enterprise Architecture (EA), Application Portfolio Management (APM),
+        Technology Lifecycle Governance (TLG), and Low-Code/No-Code enterprise solutions.
       </p>
       <div class="d-flex flex-wrap gap-2">
-        <a href="#getting-started" class="btn btn-primary px-4" onclick="navigateTo('getting-started')">
+        <a href="#doc=getting-started%2Fintroduction.md" class="btn btn-primary px-4" onclick="event.preventDefault(); loadMarkdownDocument('getting-started/introduction.md')">
           <i class="bi bi-play-circle me-2"></i>Get Started
         </a>
-        <a href="#overview" class="btn btn-outline-secondary px-4" onclick="navigateTo('overview')">
-          <i class="bi bi-map me-2"></i>Platform Overview
+        <a href="#doc=SUMMARY.md" class="btn btn-outline-light px-4" onclick="event.preventDefault(); loadMarkdownDocument('SUMMARY.md')">
+          <i class="bi bi-list-nested me-2"></i>Table of Contents
+        </a>
+        <a href="#docs-explorer" class="btn btn-outline-info px-4" onclick="showDocsExplorer(event)">
+          <i class="bi bi-folder2-open me-2"></i>Browse Files
         </a>
       </div>
 
-      <!-- Quick-nav cards -->
+      <!-- Quick-nav cards matching core docs/ folders -->
       <div class="row g-3 mt-5">
-        <div class="col-sm-6 col-lg-3" onclick="navigateTo('eam')">
+        <div class="col-sm-6 col-lg-3" onclick="loadMarkdownDocument('getting-started/introduction.md')">
           <div class="pv-quick-card h-100">
-            <div class="pv-qc-icon bg-primary-subtle text-primary"><i class="bi bi-diagram-3"></i></div>
-            <div class="pv-qc-label">Enterprise Architecture</div>
+            <div class="pv-qc-icon bg-primary-subtle text-primary"><i class="bi bi-rocket-takeoff"></i></div>
+            <div>
+              <div class="pv-qc-label">Getting Started</div>
+              <small style="color:rgba(255,255,255,0.6); font-size:0.74rem;">Intro, EA, APM &amp; TLG</small>
+            </div>
           </div>
         </div>
-        <div class="col-sm-6 col-lg-3" onclick="navigateTo('apm')">
+        <div class="col-sm-6 col-lg-3" onclick="loadMarkdownDocument('user-guide/dashboard.md')">
           <div class="pv-quick-card h-100">
-            <div class="pv-qc-icon bg-success-subtle text-success"><i class="bi bi-collection"></i></div>
-            <div class="pv-qc-label">App Portfolio Mgmt</div>
+            <div class="pv-qc-icon bg-success-subtle text-success"><i class="bi bi-compass"></i></div>
+            <div>
+              <div class="pv-qc-label">User Guide</div>
+              <small style="color:rgba(255,255,255,0.6); font-size:0.74rem;">Portfolios, Roadmaps &amp; BI</small>
+            </div>
           </div>
         </div>
-        <div class="col-sm-6 col-lg-3" onclick="navigateTo('itam')">
+        <div class="col-sm-6 col-lg-3" onclick="loadMarkdownDocument('meta-models/application.md')">
           <div class="pv-quick-card h-100">
-            <div class="pv-qc-icon bg-warning-subtle text-warning"><i class="bi bi-hdd-stack"></i></div>
-            <div class="pv-qc-label">IT Asset Management</div>
+            <div class="pv-qc-icon bg-warning-subtle text-warning"><i class="bi bi-diagram-3"></i></div>
+            <div>
+              <div class="pv-qc-label">Meta-Models</div>
+              <small style="color:rgba(255,255,255,0.6); font-size:0.74rem;">22 Core Entity Schemas</small>
+            </div>
           </div>
         </div>
-        <div class="col-sm-6 col-lg-3" onclick="navigateTo('risk')">
+        <div class="col-sm-6 col-lg-3" onclick="loadMarkdownDocument('administration-guide/user-management.md')">
           <div class="pv-quick-card h-100">
-            <div class="pv-qc-icon bg-danger-subtle text-danger"><i class="bi bi-shield-exclamation"></i></div>
-            <div class="pv-qc-label">Risk &amp; Obsolescence</div>
+            <div class="pv-qc-icon bg-info-subtle text-info"><i class="bi bi-sliders"></i></div>
+            <div>
+              <div class="pv-qc-label">Administration</div>
+              <small style="color:rgba(255,255,255,0.6); font-size:0.74rem;">Connectors, APIs &amp; Jobs</small>
+            </div>
           </div>
         </div>
       </div>
@@ -147,11 +162,11 @@
           <div class="d-flex align-items-center gap-3">
             <div class="pv-qc-icon bg-info-subtle text-info"><i class="bi bi-folder-check"></i></div>
             <div>
-              <div class="fw-bold text-white">GitBook Docs Directory Explorer</div>
-              <div class="small text-white-50">Explore all folders, subdirectories, and Markdown files generated in the <code>docs/</code> hierarchy</div>
+              <div class="fw-bold text-white">Live Docs Directory Explorer</div>
+              <div class="small text-white-50">Browse every section and Markdown file synced from the <code>docs/</code> directory</div>
             </div>
           </div>
-          <button class="btn btn-sm btn-info text-dark fw-semibold px-3" onclick="navigateTo('docs-explorer')">
+          <button type="button" class="btn btn-sm btn-info text-dark fw-semibold px-3" onclick="showDocsExplorer(event)">
             <i class="bi bi-arrow-down-circle me-1"></i>View Docs Files
           </button>
         </div>
@@ -162,17 +177,31 @@
          MARKDOWN DOCUMENT READER
     ════════════════════════════════════════════════ -->
     <section id="docReaderView" class="d-none">
-      <!-- Active document banner -->
-  
+      <!-- Active document utility bar -->
+      <div id="activeDocBanner" class="pv-active-doc-banner d-none flex-wrap gap-2">
+        <div class="d-flex align-items-center gap-2 text-truncate" style="max-width:65%;">
+          <span class="badge bg-primary" id="activeDocBadge">Markdown</span>
+          <strong id="activeDocTitle" class="text-dark text-truncate">Document</strong>
+          <code id="activeDocPath" class="small text-muted d-none d-md-inline">docs/</code>
+        </div>
+        <div class="d-flex align-items-center gap-2 ms-auto">
+          <span class="small text-muted d-none d-lg-inline">
+            <span id="docMetaSize"></span> · <span id="docMetaTime"></span>
+          </span>
+          <button id="btnToggleRaw" type="button" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-code-slash me-1"></i><span id="rawToggleLabel">View Source</span>
+          </button>
+          <a id="btnOpenRawTab" href="#" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary" title="Open raw Markdown file">
+            <i class="bi bi-box-arrow-up-right"></i>
+          </a>
+        </div>
+      </div>
 
       <article class="pv-doc-article">
         <!-- Breadcrumb -->
         <nav aria-label="breadcrumb">
           <ol class="breadcrumb pv-breadcrumb mb-3" id="docBreadcrumb"></ol>
         </nav>
-
-        <!-- Document header -->
-        
 
         <!-- Rendered Markdown -->
         <div id="docMarkdownBody" class="pv-markdown-body"></div>
@@ -183,16 +212,188 @@
 
       <!-- Prev / Next sequential paging -->
       <nav class="d-flex justify-content-between align-items-stretch gap-3 mt-5 pt-4 border-top" aria-label="Document paging">
-        <button id="btnPrevDoc" class="btn btn-outline-secondary text-start d-none flex-fill" style="max-width:48%;">
+        <button id="btnPrevDoc" type="button" class="btn btn-outline-secondary text-start d-none flex-fill" style="max-width:48%;">
           <span class="small text-muted d-block mb-1"><i class="bi bi-arrow-left me-1"></i>Previous</span>
           <span class="fw-semibold d-block" id="prevDocLabel">—</span>
         </button>
-        <button id="btnNextDoc" class="btn btn-outline-secondary text-end d-none flex-fill ms-auto" style="max-width:48%;">
+        <button id="btnNextDoc" type="button" class="btn btn-outline-secondary text-end d-none flex-fill ms-auto" style="max-width:48%;">
           <span class="small text-muted d-block mb-1">Next<i class="bi bi-arrow-right ms-1"></i></span>
           <span class="fw-semibold d-block" id="nextDocLabel">—</span>
         </button>
       </nav>
     </section>
+
+    <!-- ══════════════════════════════════════════════
+         DOCUMENTATION SECTIONS DIRECTORY (current docs/)
+    ════════════════════════════════════════════════ -->
+    <div id="chaptersContainer">
+      <section id="docs-sections" class="pv-section section-anchor">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+          <div>
+            <h2 class="section-anchor mb-1" id="h-docs-sections">Documentation Sections</h2>
+            <p class="text-muted small mb-0">
+              Organized directly from <code>docs/SUMMARY.md</code> across all 10 documentation areas.
+            </p>
+          </div>
+          <a href="#doc=README.md" class="btn btn-sm btn-outline-primary" onclick="event.preventDefault(); loadMarkdownDocument('README.md')">
+            <i class="bi bi-book me-1"></i>Manual Overview
+          </a>
+        </div>
+
+        <div class="row g-3">
+          <!-- Getting Started -->
+          <div class="col-md-6">
+            <div class="pv-docs-card p-3 h-100">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-rocket-takeoff text-primary fs-5"></i>
+                <h5 class="mb-0 fw-bold">Getting Started</h5>
+                <span class="badge bg-light text-muted border ms-auto">5 pages</span>
+              </div>
+              <p class="small text-muted mb-2">Platform overview, core capabilities, and product suites.</p>
+              <div class="d-flex flex-wrap gap-1">
+                <a href="#doc=getting-started%2Fintroduction.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('getting-started/introduction.md')">Introduction</a>
+                <a href="#doc=getting-started%2Fkey-features.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('getting-started/key-features.md')">Key Features</a>
+                <a href="#doc=getting-started%2Fnuvision-ea.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('getting-started/nuvision-ea.md')">NuVision EA</a>
+                <a href="#doc=getting-started%2Fnuvision-apm.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('getting-started/nuvision-apm.md')">NuVision APM</a>
+                <a href="#doc=getting-started%2Fnuvision-tlg.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('getting-started/nuvision-tlg.md')">NuVision TLG</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Guide -->
+          <div class="col-md-6">
+            <div class="pv-docs-card p-3 h-100">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-compass text-success fs-5"></i>
+                <h5 class="mb-0 fw-bold">User Guide</h5>
+                <span class="badge bg-light text-muted border ms-auto">10 pages</span>
+              </div>
+              <p class="small text-muted mb-2">Dashboards, portfolios, roadmaps, charts, and reporting.</p>
+              <div class="d-flex flex-wrap gap-1">
+                <a href="#doc=user-guide%2Fdashboard.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('user-guide/dashboard.md')">Dashboard</a>
+                <a href="#doc=user-guide%2Fapplication-portfolio.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('user-guide/application-portfolio.md')">Application Portfolio</a>
+                <a href="#doc=user-guide%2Fbusiness-portfolio.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('user-guide/business-portfolio.md')">Business Portfolio</a>
+                <a href="#doc=user-guide%2Ftechnology-portfolio.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('user-guide/technology-portfolio.md')">Technology Portfolio</a>
+                <a href="#doc=user-guide%2Froadmap-activity-planning.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('user-guide/roadmap-activity-planning.md')">Roadmap Planning</a>
+                <a href="#doc=user-guide%2Freport-center.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('user-guide/report-center.md')">Report Center</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Administration Guide -->
+          <div class="col-md-6">
+            <div class="pv-docs-card p-3 h-100">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-gear text-info fs-5"></i>
+                <h5 class="mb-0 fw-bold">Administration Guide</h5>
+                <span class="badge bg-light text-muted border ms-auto">7 pages</span>
+              </div>
+              <p class="small text-muted mb-2">Users, data imports, connectors, APIs, rules, jobs, and AI schemas.</p>
+              <div class="d-flex flex-wrap gap-1">
+                <a href="#doc=administration-guide%2Fuser-management.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('administration-guide/user-management.md')">User Management</a>
+                <a href="#doc=administration-guide%2Fdata-import.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('administration-guide/data-import.md')">Data Import</a>
+                <a href="#doc=administration-guide%2Fapp-connectors.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('administration-guide/app-connectors.md')">App Connectors</a>
+                <a href="#doc=administration-guide%2Fapi-management.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('administration-guide/api-management.md')">API Management</a>
+                <a href="#doc=administration-guide%2Fai-schema-definitions.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('administration-guide/ai-schema-definitions.md')">AI Schema Definitions</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Authentication & Authorization -->
+          <div class="col-md-6">
+            <div class="pv-docs-card p-3 h-100">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-shield-lock text-danger fs-5"></i>
+                <h5 class="mb-0 fw-bold">Authentication &amp; Authorization</h5>
+                <span class="badge bg-light text-muted border ms-auto">5 pages</span>
+              </div>
+              <p class="small text-muted mb-2">Sign-in methods (OAuth, SAML 2.0) and role-based access control.</p>
+              <div class="d-flex flex-wrap gap-1">
+                <a href="#doc=authentication%2Fuser-name-%26-password.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('authentication/user-name-&amp;-password.md')">Username &amp; Password</a>
+                <a href="#doc=authentication%2Foauth.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('authentication/oauth.md')">OAuth</a>
+                <a href="#doc=authentication%2Fsaml-2.0.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('authentication/saml-2.0.md')">SAML 2.0</a>
+                <a href="#doc=authorization%2Fmodule-privilege.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('authorization/module-privilege.md')">Module Privilege</a>
+                <a href="#doc=authorization%2Fresource-access-roles.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('authorization/resource-access-roles.md')">Resource Access Roles</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Meta-Models -->
+          <div class="col-md-6">
+            <div class="pv-docs-card p-3 h-100">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-diagram-3 text-warning fs-5"></i>
+                <h5 class="mb-0 fw-bold">Meta-Models</h5>
+                <span class="badge bg-light text-muted border ms-auto">22 pages</span>
+              </div>
+              <p class="small text-muted mb-2">Entity definitions for applications, capabilities, infrastructure, and organizations.</p>
+              <div class="d-flex flex-wrap gap-1">
+                <a href="#doc=meta-models%2Fapplication.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('meta-models/application.md')">Application</a>
+                <a href="#doc=meta-models%2Fcapability.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('meta-models/capability.md')">Capability</a>
+                <a href="#doc=meta-models%2Fprocess.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('meta-models/process.md')">Process</a>
+                <a href="#doc=meta-models%2Fdata-object.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('meta-models/data-object.md')">Data Object</a>
+                <a href="#doc=meta-models%2Finterfaces.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('meta-models/interfaces.md')">Interfaces</a>
+                <a href="#doc=meta-models%2Fservers.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('meta-models/servers.md')">Servers</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Use Cases -->
+          <div class="col-md-6">
+            <div class="pv-docs-card p-3 h-100">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-lightbulb text-primary fs-5"></i>
+                <h5 class="mb-0 fw-bold">Use Cases</h5>
+                <span class="badge bg-light text-muted border ms-auto">3 pages</span>
+              </div>
+              <p class="small text-muted mb-2">End-to-end transformation workflows for enterprise teams.</p>
+              <div class="d-flex flex-wrap gap-1">
+                <a href="#doc=use-cases%2Fapplication-rationalization.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('use-cases/application-rationalization.md')">Application Rationalization</a>
+                <a href="#doc=use-cases%2Fcloud-migration.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('use-cases/cloud-migration.md')">Cloud Migration</a>
+                <a href="#doc=use-cases%2Fmerger-and-acquisitions.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('use-cases/merger-and-acquisitions.md')">Merger &amp; Acquisitions</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Developer's Corner & Error Messages -->
+          <div class="col-md-6">
+            <div class="pv-docs-card p-3 h-100">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-code-square text-dark fs-5"></i>
+                <h5 class="mb-0 fw-bold">Developer's Corner &amp; Errors</h5>
+                <span class="badge bg-light text-muted border ms-auto">9 pages</span>
+              </div>
+              <p class="small text-muted mb-2">Low-code configuration primitives and platform error reference.</p>
+              <div class="d-flex flex-wrap gap-1">
+                <a href="#doc=developers-corner%2Fmodules.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('developers-corner/modules.md')">Modules</a>
+                <a href="#doc=developers-corner%2Fmeta-models.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('developers-corner/meta-models.md')">Meta-Models</a>
+                <a href="#doc=developers-corner%2Fforms.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('developers-corner/forms.md')">Forms</a>
+                <a href="#doc=developers-corner%2Falerts.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('developers-corner/alerts.md')">Alerts</a>
+                <a href="#doc=error-message%2Flist-of-them.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('error-message/list-of-them.md')">Error Messages</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Help and Reference -->
+          <div class="col-md-6">
+            <div class="pv-docs-card p-3 h-100">
+              <div class="d-flex align-items-center gap-2 mb-2">
+                <i class="bi bi-life-preserver text-success fs-5"></i>
+                <h5 class="mb-0 fw-bold">Help &amp; Reference</h5>
+                <span class="badge bg-light text-muted border ms-auto">6 pages</span>
+              </div>
+              <p class="small text-muted mb-2">Support channels, SLAs, troubleshooting, release notes, and glossary.</p>
+              <div class="d-flex flex-wrap gap-1">
+                <a href="#doc=help%2Fsupport-and-troubleshooting%2FREADME.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('help/support-and-troubleshooting/README.md')">Support Overview</a>
+                <a href="#doc=help%2Fsupport-and-troubleshooting%2Fsla-response-times.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('help/support-and-troubleshooting/sla-response-times.md')">SLA Response Times</a>
+                <a href="#doc=help%2Fsupport-and-troubleshooting%2Fcommon-issues.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('help/support-and-troubleshooting/common-issues.md')">Common Issues</a>
+                <a href="#doc=help%2Fglossary%2FREADME.md" class="btn btn-sm btn-light border" onclick="event.preventDefault(); loadMarkdownDocument('help/glossary/README.md')">Glossary</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <!-- ══════════════════════════════════════════════
          DOCS DIRECTORY EXPLORER
@@ -202,14 +403,14 @@
         <div>
           <h2 class="section-anchor mb-1" id="h-docs-explorer">Docs Directory Explorer</h2>
           <p class="text-muted small mb-0">
-            Live enumeration of all generated folders, subdirectories, and files in <code>docs/</code> with complete filesystem metadata.
+            Live enumeration of all folders, subdirectories, and files in <code>docs/</code> with complete filesystem metadata.
           </p>
         </div>
         <div class="d-flex align-items-center gap-2">
           <span id="docsLiveBadge" class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 small">
             <i class="bi bi-circle-fill me-1" style="font-size:0.5rem;"></i><span id="docsLiveStatus">Loaded</span>
           </span>
-          <button id="btnRefreshDocs" class="btn btn-sm btn-outline-primary" title="Refresh files from docs directory">
+          <button id="btnRefreshDocs" type="button" class="btn btn-sm btn-outline-primary" title="Refresh files from docs directory">
             <i class="bi bi-arrow-clockwise me-1" id="refreshIcon"></i>Refresh Listing
           </button>
         </div>
@@ -282,14 +483,11 @@
       </div>
     </section>
 
-    <!-- ═══ All chapter sections are loaded here by JS ═══ -->
-    <div id="chaptersContainer"></div>
-
     <!-- FOOTER -->
     <footer class="pv-footer text-center text-muted small py-4 mt-5">
       <p class="mb-1">
-        &copy; 2024 <a href="https://pemvish.com" target="_blank" class="text-decoration-none">PEMVISH LLC</a> · Princeton, NJ &nbsp;|&nbsp;
-        NuVision User Manual &nbsp;|&nbsp; Version 1.0
+        &copy; 2026 <a href="https://pemvish.com" target="_blank" rel="noopener" class="text-decoration-none">PEMVISH LLC</a> · Princeton, NJ &nbsp;|&nbsp;
+        NuVision User Manual
       </p>
       <p class="mb-0">All rights reserved. This documentation is for internal and customer use only.</p>
     </footer>
@@ -299,7 +497,11 @@
   <!-- ── On-page Table of Contents ── -->
   <aside class="pv-toc pv-toc-rail" aria-label="On this page">
     <div class="pv-toc-label">On this page</div>
-    <div id="onPageToc"></div>
+    <div id="onPageToc">
+      <a href="#cover" onclick="scrollToHeading(event, 'cover')">Overview</a>
+      <a href="#docs-sections" onclick="scrollToHeading(event, 'docs-sections')">Documentation Sections</a>
+      <a href="#docs-explorer" onclick="scrollToHeading(event, 'docs-explorer')">Docs Directory Explorer</a>
+    </div>
   </aside>
 
 </div><!-- /.pv-layout -->
@@ -307,7 +509,7 @@
 <!-- ══════════════════════════════════════════════
      BACK-TO-TOP
 ════════════════════════════════════════════════ -->
-<button id="backToTop" class="btn pv-back-top" title="Back to top">
+<button id="backToTop" type="button" class="btn pv-back-top" title="Back to top" aria-label="Back to top">
   <i class="bi bi-arrow-up-short"></i>
 </button>
 
@@ -319,7 +521,6 @@
 <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="assets/js/docs_manifest.js"></script>
-<script src="assets/js/chapters.js"></script>
 <script src="assets/js/manual.js"></script>
 
 </body>
