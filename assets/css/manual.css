@@ -424,132 +424,12 @@ code:not([class]) {
 /* Search highlight */
 mark.pv-hl { background: #fef08a; border-radius: 2px; padding: 0 2px; }
 
-/* ── Docs Explorer Styles ────────────────────────────────── */
+/* ── Documentation Section Cards ─────────────────────────── */
 .pv-docs-card {
   background: #ffffff;
   border: 1px solid var(--pv-border);
   border-radius: 12px;
   box-shadow: 0 1px 3px rgba(0,0,0,0.04);
-}
-
-.pv-docs-kpi {
-  background: #ffffff;
-  border: 1px solid var(--pv-border);
-  border-radius: 10px;
-  padding: 1rem 1.25rem;
-  transition: transform 0.15s, box-shadow 0.15s;
-}
-
-.pv-docs-kpi:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
-}
-
-.pv-docs-kpi-val {
-  font-size: 1.45rem;
-  font-weight: 700;
-  color: var(--pv-text);
-  line-height: 1.2;
-}
-
-.pv-docs-kpi-lbl {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--pv-muted);
-  font-weight: 600;
-  margin-top: 0.25rem;
-}
-
-.pv-tree-container {
-  background: #ffffff;
-  border: 1px solid var(--pv-border);
-  border-radius: 10px;
-  padding: 1.25rem;
-  font-size: 0.86rem;
-  max-height: 600px;
-  overflow-y: auto;
-}
-
-.pv-tree-node {
-  margin: 0.2rem 0;
-  line-height: 1.5;
-}
-
-.pv-tree-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.6rem;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background 0.12s ease;
-}
-
-.pv-tree-row:hover {
-  background: #f1f5f9;
-}
-
-.pv-tree-row.active {
-  background: #e0f2fe;
-}
-
-.pv-tree-toggle {
-  width: 18px;
-  height: 18px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--pv-muted);
-  font-size: 0.75rem;
-  transition: transform 0.15s ease;
-}
-
-.pv-tree-toggle.expanded {
-  transform: rotate(90deg);
-}
-
-.pv-tree-children {
-  padding-left: 1.35rem;
-  border-left: 1px dashed #cbd5e1;
-  margin-left: 0.55rem;
-}
-
-.pv-tree-children.collapsed {
-  display: none;
-}
-
-.pv-tree-meta {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.75rem;
-  color: var(--pv-muted);
-}
-
-.pv-badge-dir {
-  background: #e0e7ff;
-  color: #3730a3;
-  font-weight: 600;
-}
-
-.pv-badge-md {
-  background: #ecfdf5;
-  color: #065f46;
-  font-weight: 600;
-}
-
-.pv-badge-txt {
-  background: #fffbeb;
-  color: #92400e;
-  font-weight: 600;
-}
-
-.pv-badge-other {
-  background: #f3f4f6;
-  color: #374151;
-  font-weight: 600;
 }
 
 /* ── Spin Animation ───────────────────────────────────────── */
@@ -674,19 +554,6 @@ mark.pv-hl { background: #fef08a; border-radius: 2px; padding: 0 2px; }
   display: none;
 }
 
-.pv-active-doc-banner {
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 8px;
-  padding: 0.6rem 1rem;
-  margin-bottom: 1.5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.85rem;
-}
-
-/* ── Separate Markdown Document Reader View ──────────────── */
 .pv-doc-article {
   padding-bottom: 3rem;
   min-height: 70vh;

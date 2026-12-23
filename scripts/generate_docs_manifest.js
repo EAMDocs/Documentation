@@ -43,9 +43,36 @@ const ACRONYMS = {
   saas: 'SaaS',
   ui: 'UI',
   it: 'IT',
+  mcp: 'MCP',
   md: 'Markdown',
   txt: 'Plain Text',
 };
+
+/**
+ * Canonical order for the top-level documentation sections (line up with the
+ * headings in docs/SUMMARY.md). Any top-level folder not listed here is placed
+ * after these, in alphabetical order.
+ */
+const SECTION_ORDER = [
+  'getting-started',
+  'use-cases',
+  'meta-models',
+  'user-guide',
+  'administration-guide',
+  'authentication',
+  'authorization',
+  'error-message',
+  'developers-corner',
+  'mcp-server',
+];
+
+/**
+ * Files inside docs/ that must NOT appear in the generated navigation/manifest.
+ *  - manifest.json: the generated output itself.
+ *  - nuvision-user-manual.txt: plain-text single-file manual kept for printing/
+ *    distribution only; it is intentionally not a navigation entry.
+ */
+const NON_NAV_FILES = new Set(['manifest.json', 'nuvision-user-manual.txt']);
 
 const ANCHOR_MAP = {
   // Platform Overview
@@ -147,8 +174,7 @@ const ANCHOR_MAP = {
 
   // Root
   'README.md': 'cover',
-  'SUMMARY.md': 'docs-explorer',
-  'nuvision-user-manual.txt': 'docs-explorer',
+  'SUMMARY.md': 'cover',
 };
 
 /**
@@ -297,8 +323,6 @@ function get_human_readable_title(name, rel_path, is_dir, docs_dir, summary_titl
     return 'Getting Started & User Manual';
   } else if (rel_path === 'SUMMARY.md') {
     return 'Table of Contents (Summary)';
-  } else if (rel_path === 'nuvision-user-manual.txt') {
-    return 'Full User Manual (Single File Text)';
   }
 
   // 2. Match exact path in SUMMARY.md
@@ -376,7 +400,7 @@ function scan_docs_directory(docs_dir) {
       .filter((e) => e.isFile())
       .map((e) => e.name)
       .sort()
-      .filter((f) => f !== 'manifest.json');
+      .filter((f) => !NON_NAV_FILES.has(f));
 
     // Enumerate the directory itself (the docs root is represented by the tree root)
     if (root !== docs_dir) {
@@ -456,7 +480,7 @@ function scan_docs_directory(docs_dir) {
       path: '',
       isDir: true,
       type: 'Directory',
-      targetAnchor: 'docs-explorer',
+      targetAnchor: 'cover',
       children: [],
     };
     const lookup = { '': root };
@@ -488,19 +512,30 @@ function scan_docs_directory(docs_dir) {
       parent_node.children.push(node);
     }
 
-    function sort_children(n) {
+    const sectionRank = (name) => {
+      const i = SECTION_ORDER.indexOf(name);
+      return i === -1 ? SECTION_ORDER.length : i;
+    };
+
+    function sort_children(n, depth = 0) {
       if (n.children && n.children.length) {
         n.children.sort((c, d) => {
           const ca = c.isDir ? 0 : 1;
           const da = d.isDir ? 0 : 1;
           if (ca !== da) return ca - da;
+          // Top-level folders follow the canonical documentation section order.
+          if (depth === 0 && ca === 0) {
+            const ra = sectionRank(c.name);
+            const rb = sectionRank(d.name);
+            if (ra !== rb) return ra - rb;
+          }
           const ta = c.title || c.name;
           const td = d.title || d.name;
           if (ta < td) return -1;
           if (ta > td) return 1;
           return 0;
         });
-        for (const c of n.children) sort_children(c);
+        for (const c of n.children) sort_children(c, depth + 1);
       }
     }
     sort_children(root);
@@ -582,6 +617,8 @@ module.exports = {
   jsonDumps,
   ACRONYMS,
   ANCHOR_MAP,
+  SECTION_ORDER,
+  NON_NAV_FILES,
 };
 
 if (require.main === module) {
