@@ -4,6 +4,7 @@ description: Design spec reverse-engineered from a screenshot of the NuVision | 
 source: 1795435352762_image.png
 note: Screenshot is 2x (retina, ~2324 px wide). Pixel values below are given in CSS px (screenshot px / 2). All colors and sizes are visual estimates; verify against the real product before shipping.
 
+
 colors:
   page-background:     "#EFF2FB"   # app shell, header and sidebar (pale lavender-blue)
   surface:             "#FFFFFF"   # content panel, cards
