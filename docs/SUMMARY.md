@@ -8,6 +8,35 @@
 * [NuVision EA](getting-started/nuvision-ea.md)
 * [NuVision TLG](getting-started/nuvision-tlg.md)
 
+## Use Cases
+* [Application Rationalization](use-cases/application-rationalization.md)
+* [Cloud Migration](use-cases/cloud-migration.md)
+* [Merger and Acquisitions](use-cases/merger-and-acquisitions.md)
+
+## Meta Models
+* [Appliances](meta-models/appliances.md)
+* [Application](meta-models/application.md)
+* [Capability](meta-models/capability.md)
+* [Computers](meta-models/computers.md)
+* [Data Object](meta-models/data-object.md)
+* [Development Stack](meta-models/development-stack.md)
+* [Directory](meta-models/directory.md)
+* [Handheld Devices](meta-models/handheld-devices.md)
+* [Hosts](meta-models/hosts.md)
+* [Interfaces](meta-models/interfaces.md)
+* [Line of Business](meta-models/line-of-business.md)
+* [Organization](meta-models/organization.md)
+* [Printers](meta-models/printers.md)
+* [Process](meta-models/process.md)
+* [Products and Services](meta-models/products-and-services.md)
+* [Providers](meta-models/providers.md)
+* [Roadmap Activity](meta-models/roadmap-activity.md)
+* [Servers](meta-models/servers.md)
+* [Software](meta-models/software.md)
+* [Support Groups](meta-models/support-groups.md)
+* [Technology Category](meta-models/technology-category.md)
+* [User Groups](meta-models/user-groups.md)
+
 ## User Guide
 * [Dashboard](user-guide/dashboard.md)
 * [Application Portfolio](user-guide/application-portfolio.md)
@@ -38,36 +67,10 @@
 * [Module Privilege](authorization/module-privilege.md)
 * [Resource Access Roles](authorization/resource-access-roles.md)
 
-## Meta-Models
-* [Appliances](meta-models/appliances.md)
-* [Application](meta-models/application.md)
-* [Capability](meta-models/capability.md)
-* [Computers](meta-models/computers.md)
-* [Data Object](meta-models/data-object.md)
-* [Development Stack](meta-models/development-stack.md)
-* [Directory](meta-models/directory.md)
-* [Handheld Devices](meta-models/handheld-devices.md)
-* [Hosts](meta-models/hosts.md)
-* [Interfaces](meta-models/interfaces.md)
-* [Line of Business](meta-models/line-of-business.md)
-* [Organization](meta-models/organization.md)
-* [Printers](meta-models/printers.md)
-* [Process](meta-models/process.md)
-* [Products and Services](meta-models/products-and-services.md)
-* [Providers](meta-models/providers.md)
-* [Roadmap Activity](meta-models/roadmap-activity.md)
-* [Servers](meta-models/servers.md)
-* [Software](meta-models/software.md)
-* [Support Groups](meta-models/support-groups.md)
-* [Technology Category](meta-models/technology-category.md)
-* [User Groups](meta-models/user-groups.md)
+## Error Message
+* [List of Error Messages](error-message/list-of-them.md)
 
-## Use Cases
-* [Application Rationalization](use-cases/application-rationalization.md)
-* [Cloud Migration](use-cases/cloud-migration.md)
-* [Merger and Acquisitions](use-cases/merger-and-acquisitions.md)
-
-## Developer's Corner
+## Developers Corner
 * [Modules](developers-corner/modules.md)
 * [Meta-Models](developers-corner/meta-models.md)
 * [Menus](developers-corner/menus.md)
@@ -77,8 +80,8 @@
 * [Alerts](developers-corner/alerts.md)
 * [Restricted Actions](developers-corner/restricted-actions.md)
 
-## Error Messages
-* [List of Error Messages](error-message/list-of-them.md)
+## MCP Server
+* [MCP Server](mcp-server/README.md)
 
 ## Help and Reference
 * [Support and Troubleshooting](help/support-and-troubleshooting/README.md)

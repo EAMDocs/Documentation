@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
 
-const { scan_docs_directory } = require('../scripts/generate_docs_manifest.js');
+const { scan_docs_directory, NON_NAV_FILES } = require('../scripts/generate_docs_manifest.js');
 const { createServer } = require('../serve.js');
 
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -41,7 +41,7 @@ function walkFs(docsDir) {
     const entries = fs.readdirSync(root, { withFileTypes: true });
     const dirs = entries.filter((e) => e.isDirectory()).map((e) => e.name).sort();
     let files = entries.filter((e) => e.isFile()).map((e) => e.name).sort();
-    files = files.filter((f) => f !== 'manifest.json');
+    files = files.filter((f) => !NON_NAV_FILES.has(f));
     if (root !== docsDir) fsDirs.push(path.relative(docsDir, root));
     for (const f of files) fsFiles.push(path.relative(docsDir, path.join(root, f)));
     for (const d of dirs) walk(path.join(root, d));
