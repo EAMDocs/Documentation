@@ -1,0 +1,124 @@
+$schema: https://api.gitbook.com/gitbook-docs.yaml
+version: 1
+site:
+  title: NuVision Documentation
+  structure:
+    - type: section
+      key: section-documentation
+      title: Documentation
+      path: docs
+      default: true
+      children:
+        - type: space
+          key: space-nuvision-user-manual
+          title: NuVision User Manual
+          path: user-manual
+          default: true
+          content:
+            directory: ./docs
+
+    - type: section
+      key: section-introduction
+      title: Introduction
+      path: introduction
+      children:
+        - type: space
+          key: space-platform-overview
+          title: Platform Overview
+          path: platform-overview
+          default: true
+          content:
+            directory: ./introduction/platform-overview
+        - type: space
+          key: space-getting-started
+          title: Getting Started
+          path: getting-started
+          content:
+            directory: ./introduction/getting-started
+
+    - type: section
+      key: section-modules
+      title: Modules
+      path: modules
+      children:
+        - type: space
+          key: space-application-portfolio
+          title: Application Portfolio
+          path: application-portfolio
+          default: true
+          content:
+            directory: ./modules/application-portfolio
+        - type: space
+          key: space-business-portfolio
+          title: Business Portfolio
+          path: business-portfolio
+          content:
+            directory: ./modules/business-portfolio
+        - type: space
+          key: space-enterprise-architecture
+          title: Enterprise Architecture
+          path: enterprise-architecture
+          content:
+            directory: ./modules/enterprise-architecture
+        - type: space
+          key: space-it-asset-management
+          title: IT Asset Management
+          path: it-asset-management
+          content:
+            directory: ./modules/it-asset-management
+        - type: space
+          key: space-risk-and-obsolescence
+          title: Risk and Obsolescence
+          path: risk-and-obsolescence
+          content:
+            directory: ./modules/risk-and-obsolescence
+        - type: space
+          key: space-vendor-portfolio
+          title: Vendor Portfolio
+          path: vendor-portfolio
+          content:
+            directory: ./modules/vendor-portfolio
+
+    - type: section
+      key: section-configuration
+      title: Configuration
+      path: configuration
+      children:
+        - type: space
+          key: space-administration
+          title: Administration
+          path: administration
+          default: true
+          content:
+            directory: ./configuration/administration
+        - type: space
+          key: space-integrations
+          title: Integrations
+          path: integrations
+          content:
+            directory: ./configuration/integrations
+        - type: space
+          key: space-reports-and-dashboards
+          title: Reports and Dashboards
+          path: reports-and-dashboards
+          content:
+            directory: ./configuration/reports-and-dashboards
+
+    - type: section
+      key: section-help
+      title: Help
+      path: help
+      children:
+        - type: space
+          key: space-support-and-troubleshooting
+          title: Support and Troubleshooting
+          path: support-and-troubleshooting
+          default: true
+          content:
+            directory: ./help/support-and-troubleshooting
+        - type: space
+          key: space-glossary
+          title: Glossary
+          path: glossary
+          content:
+            directory: ./help/glossary
