@@ -10,14 +10,6 @@
  *      * Expand/collapse toggles with proper multi-level indentation
  *      * Responsive across desktop (fixed sidebar) and mobile (offcanvas)
  *      * Instant search filtering and Expand/Collapse All toggle
- *  - Separate Markdown Document Reader View:
- *      * Fetches live .md file from disk via HTTP with manifest fallback for offline file://
- *      * Renders rich Markdown via Marked.js with syntax highlighting via Prism.js
- *      * Breadcrumb navigation and GitBook-style Prev/Next sequential paging
- *      * Deep linking via URL hash (#doc=path/to/file.md) for sharing and bookmarking
- *      * Raw markdown source toggle & direct file link
- *  - Docs Directory Explorer:
- *      * Real-time enumeration of docs/ directory, tree view, table view, and live /api/docs sync
  *  - Dynamic on-page Table of Contents (TOC)
  *  - Global search with highlighting
  */
@@ -31,15 +23,25 @@
 
   /* ── State ───────────────────────────────────────────────── */
   let currentDocsManifest = window.DOCS_MANIFEST || null;
-  let activeDocsView = 'tree'; // 'tree' or 'table'
   let allSidebarExpanded = false;
   let currentActiveDocPath = null;
-  let rawSourceVisible = false;
+
+  /**
+   * Docs files that must never appear in the navigation UI. Kept on disk for
+   * printing/distribution only; filtered here so the item stays hidden even if
+   * an upstream manifest (e.g. a stale /api/docs payload) still lists it.
+   */
+  const NON_NAV_PATHS = new Set(['nuvision-user-manual.txt']);
+  const isNonNav = (path, name) => NON_NAV_PATHS.has(path) || NON_NAV_PATHS.has(name);
 
   /* ── Sequential File List for Prev/Next Paging ───────────── */
   function getSequentialFileList() {
     if (!currentDocsManifest || !currentDocsManifest.items) return [];
-    return currentDocsManifest.items.filter(item => !item.isDir && (item.name.endsWith('.md') || item.name.endsWith('.txt')));
+    return currentDocsManifest.items.filter(item =>
+      !item.isDir &&
+      (item.name.endsWith('.md') || item.name.endsWith('.txt')) &&
+      !isNonNav(item.path, item.name)
+    );
   }
 
   /* ══════════════════════════════════════════════════════════
@@ -58,7 +60,7 @@
 
     let html = '';
 
-    // Fixed Top Shortcuts (Home & Docs Explorer)
+    // Fixed Top Shortcut (Home)
     if (!filterText) {
       html += `
         <div class="pv-side-node mb-2">
@@ -66,11 +68,6 @@
             <span class="pv-side-caret" style="opacity:0;"><i class="bi bi-dot"></i></span>
             <i class="bi bi-house text-primary pv-side-icon"></i>
             <span class="pv-side-title fw-bold">Manual Home</span>
-          </div>
-          <div class="pv-side-row" onclick="showDocsExplorer(this)" title="Explore Docs Files and Metadata">
-            <span class="pv-side-caret" style="opacity:0;"><i class="bi bi-dot"></i></span>
-            <i class="bi bi-folder2-open text-info pv-side-icon"></i>
-            <span class="pv-side-title fw-bold">Docs Directory Explorer</span>
           </div>
         </div>
         <div class="border-top border-secondary border-opacity-25 my-2"></div>
@@ -86,6 +83,10 @@
       const title = node.title || node.displayName || rawName;
       const path = node.path || '';
       const targetAnchor = node.targetAnchor || '';
+
+      // Hide non-navigation files (and their subtrees) from the sidebar.
+      if (!isDir && isNonNav(path, rawName)) return { html: '', matches: false };
+
       const children = node.children || [];
 
       // Check if node matches filter
@@ -245,14 +246,10 @@
     const readerView = document.getElementById('docReaderView');
     const coverView = document.getElementById('cover');
     const chaptersView = document.getElementById('chaptersContainer');
-    const explorerView = document.getElementById('docs-explorer');
-    const banner = document.getElementById('activeDocBanner');
 
     if (readerView) readerView.classList.remove('d-none');
     if (coverView) coverView.classList.add('d-none');
     if (chaptersView) chaptersView.classList.add('d-none');
-    if (explorerView) explorerView.classList.add('d-none');
-    if (banner) banner.classList.remove('d-none');
 
     // Update active highlight & expand parents across sidebars
     applyActiveDocHighlight(relPath);
@@ -266,29 +263,6 @@
       sizeFormatted: 'Live',
       mtime: 'Recently updated'
     };
-
-    // Update Banner
-    const bannerTitle = document.getElementById('activeDocTitle');
-    const bannerPath = document.getElementById('activeDocPath');
-    const bannerBadge = document.getElementById('activeDocBadge');
-    if (bannerTitle) bannerTitle.textContent = item.title;
-    if (bannerPath) bannerPath.textContent = `docs/${relPath}`;
-    if (bannerBadge) bannerBadge.textContent = relPath.endsWith('.md') ? 'Markdown' : 'Text';
-
-    // Update Document Header
-    const docTitleEl = document.getElementById('docArticleTitle');
-    const docPathEl = document.getElementById('docMetaPath');
-    const docSizeEl = document.getElementById('docMetaSize');
-    const docTimeEl = document.getElementById('docMetaTime');
-    const docTypeEl = document.getElementById('docMetaType');
-    const openRawLink = document.getElementById('btnOpenRawTab');
-
-    if (docTitleEl) docTitleEl.textContent = item.title;
-    if (docPathEl) docPathEl.textContent = `docs/${relPath}`;
-    if (docSizeEl) docSizeEl.textContent = item.sizeFormatted || 'Loaded';
-    if (docTimeEl) docTimeEl.textContent = item.mtime || 'Active';
-    if (docTypeEl) docTypeEl.textContent = relPath.endsWith('.md') ? 'Markdown Document' : 'Text Document';
-    if (openRawLink) openRawLink.href = `docs/${relPath}`;
 
     // Update Breadcrumbs
     buildBreadcrumbs(relPath, item.title);
@@ -373,8 +347,8 @@
     return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   }
 
-  // Expose the reader on window so inline handlers (Docs Explorer tree/table,
-  // rendered Markdown links) can open documents without a full page reload.
+  // Expose the reader on window so inline handlers (sidebar tree, rendered
+  // Markdown links) can open documents without a full page reload.
   window.loadMarkdownDocument = loadMarkdownDocument;
 
   /* ── Relative path resolution for Markdown assets & links ─── */
@@ -549,14 +523,10 @@
     const readerView = document.getElementById('docReaderView');
     const coverView = document.getElementById('cover');
     const chaptersView = document.getElementById('chaptersContainer');
-    const explorerView = document.getElementById('docs-explorer');
-    const banner = document.getElementById('activeDocBanner');
 
     if (readerView) readerView.classList.add('d-none');
     if (coverView) coverView.classList.remove('d-none');
     if (chaptersView) chaptersView.classList.remove('d-none');
-    if (explorerView) explorerView.classList.remove('d-none');
-    if (banner) banner.classList.add('d-none');
 
     $$('.pv-side-row').forEach(el => el.classList.remove('active'));
     window.history.pushState(null, '', '#cover');
@@ -566,16 +536,6 @@
     if (offcanvas) {
       const bsOC = bootstrap.Offcanvas.getInstance(offcanvas);
       if (bsOC) bsOC.hide();
-    }
-  };
-
-  // Switch to Docs Directory Explorer view
-  window.showDocsExplorer = function (e) {
-    if (e && e.preventDefault) e.preventDefault();
-    showManualHome();
-    const explorer = document.getElementById('docs-explorer');
-    if (explorer) {
-      explorer.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
 
@@ -621,27 +581,6 @@
         });
       });
     }
-
-    // Toggle Raw Source Button
-    const btnToggleRaw = document.getElementById('btnToggleRaw');
-    if (btnToggleRaw) {
-      btnToggleRaw.addEventListener('click', () => {
-        rawSourceVisible = !rawSourceVisible;
-        const markdownBody = document.getElementById('docMarkdownBody');
-        const rawSourceEl = document.getElementById('docRawSource');
-        const rawLabel = document.getElementById('rawToggleLabel');
-
-        if (rawSourceVisible) {
-          if (markdownBody) markdownBody.classList.add('d-none');
-          if (rawSourceEl) rawSourceEl.classList.remove('d-none');
-          if (rawLabel) rawLabel.textContent = 'View Rendered';
-        } else {
-          if (markdownBody) markdownBody.classList.remove('d-none');
-          if (rawSourceEl) rawSourceEl.classList.add('d-none');
-          if (rawLabel) rawLabel.textContent = 'View Source';
-        }
-      });
-    }
   }
 
   /* ── Handle Hash Change (Deep Linking) ───────────────────── */
@@ -650,8 +589,6 @@
     if (hash && hash.startsWith('#doc=')) {
       const docPath = decodeURIComponent(hash.substring(5));
       loadMarkdownDocument(docPath, false);
-    } else if (hash === '#docs-explorer') {
-      showDocsExplorer();
     } else if (hash && hash !== '#cover') {
       const target = document.getElementById(hash.substring(1));
       if (target) {
@@ -726,214 +663,30 @@
   }
 
   /* ══════════════════════════════════════════════════════════
-     DOCS DIRECTORY EXPLORER ENGINE
+     DOCS MANIFEST SYNC
   ══════════════════════════════════════════════════════════ */
 
   function updateDocsUI(manifest) {
     if (!manifest) return;
     currentDocsManifest = manifest;
 
-    // 1. Update Left Navigation Panel Trees
+    // Update the left navigation panel trees.
     buildSidebarTree(manifest, 'sidebarTreeContainer');
     buildSidebarTree(manifest, 'mobileSidebarContent');
 
     // Re-apply the currently open document's highlight/expansion after the
     // tree is rebuilt so navigation state stays consistent across syncs.
     applyActiveDocHighlight(currentActiveDocPath);
-
-    // 2. Update KPI counters
-    const stats = manifest.stats || {};
-    const kpiTotal = document.getElementById('kpiTotalItems');
-    const kpiDirs = document.getElementById('kpiDirectories');
-    const kpiFiles = document.getElementById('kpiFiles');
-    const kpiSize = document.getElementById('kpiTotalSize');
-
-    if (kpiTotal) kpiTotal.textContent = stats.totalItems || 0;
-    if (kpiDirs) kpiDirs.textContent = stats.totalDirectories || 0;
-    if (kpiFiles) kpiFiles.textContent = stats.totalFiles || 0;
-    if (kpiSize) kpiSize.textContent = stats.totalSizeFormatted || '0 B';
-
-    // 3. Update Docs Explorer Views
-    const searchInput = document.getElementById('docsSearchInput');
-    const filterText = searchInput ? searchInput.value.trim().toLowerCase() : '';
-    renderDocsExplorerTree(manifest.tree, filterText);
-    renderDocsExplorerTable(manifest.items || [], filterText);
   }
-
-  // Recursive Tree in Explorer
-  function renderDocsExplorerTree(treeNode, filterText = '') {
-    const container = document.getElementById('docsTreeView');
-    if (!container || !treeNode) return;
-
-    function buildNodeHtml(node, isRoot = false) {
-      if (!node) return { html: '', matches: false };
-
-      const isDir = !!node.isDir;
-      const rawName = node.name;
-      const title = isRoot ? 'docs/' : (node.title || node.displayName || rawName);
-      const path = node.path || '';
-      const children = node.children || [];
-
-      const matchesSelf = !filterText ||
-        title.toLowerCase().includes(filterText) ||
-        rawName.toLowerCase().includes(filterText) ||
-        path.toLowerCase().includes(filterText);
-
-      let childHtml = '';
-      let anyChildMatches = false;
-
-      if (isDir) {
-        children.forEach(child => {
-          const res = buildNodeHtml(child);
-          if (res.html) {
-            childHtml += res.html;
-            if (res.matches) anyChildMatches = true;
-          }
-        });
-      }
-
-      if (filterText && !matchesSelf && !anyChildMatches && !isRoot) {
-        return { html: '', matches: false };
-      }
-
-      const shouldAutoExpand = isRoot || (filterText && anyChildMatches);
-      const icon = isDir
-        ? '<i class="bi bi-folder-fill text-warning me-1"></i>'
-        : (rawName.endsWith('.md')
-            ? '<i class="bi bi-file-earmark-code text-success me-1"></i>'
-            : (rawName.endsWith('.txt')
-                ? '<i class="bi bi-file-earmark-text text-primary me-1"></i>'
-                : '<i class="bi bi-file-earmark text-secondary me-1"></i>'));
-
-      const typeBadge = isDir
-        ? `<span class="pv-badge pv-badge-dir">directory</span>`
-        : (rawName.endsWith('.md')
-            ? `<span class="pv-badge pv-badge-md">.md</span>`
-            : `<span class="pv-badge pv-badge-txt">.txt</span>`);
-
-      const meta = isDir
-        ? `${children.length} items &nbsp;|&nbsp; ${node.mtime || ''}`
-        : `${node.sizeFormatted || '0 B'} &nbsp;|&nbsp; ${node.mtime || ''}`;
-
-      const toggleCaret = isDir
-        ? `<span class="pv-tree-toggle ${shouldAutoExpand ? 'expanded' : ''}"><i class="bi bi-chevron-right"></i></span>`
-        : `<span class="pv-tree-toggle" style="opacity:0;"><i class="bi bi-dot"></i></span>`;
-
-      const clickHandler = isDir
-        ? `onclick="toggleExplorerTreeNode(this)"`
-        : (path ? `onclick="loadMarkdownDocument('${path}')"` : '');
-
-      let html = `
-        <div class="pv-tree-node">
-          <div class="pv-tree-row" ${clickHandler} title="${title} (docs/${path || ''})">
-            ${toggleCaret}
-            ${icon}
-            <span class="fw-semibold text-dark">${title}</span>
-            <small class="text-muted ms-1 font-monospace" style="font-size:0.75rem;">(${rawName})</small>
-            ${typeBadge}
-            <div class="pv-tree-meta">
-              <span>${meta}</span>
-              ${!isDir && path ? `<a href="docs/${path}" target="_blank" class="btn btn-sm btn-link p-0 text-decoration-none" title="Open file"><i class="bi bi-box-arrow-up-right"></i></a>` : ''}
-            </div>
-          </div>
-          ${isDir ? `<div class="pv-tree-children ${shouldAutoExpand ? '' : 'collapsed'}">${childHtml}</div>` : ''}
-        </div>
-      `;
-
-      return { html, matches: matchesSelf || anyChildMatches };
-    }
-
-    const result = buildNodeHtml(treeNode, true);
-    container.innerHTML = result.html || '<div class="text-muted p-3">No matching files or folders found.</div>';
-  }
-
-  // Flat Table in Explorer
-  function renderDocsExplorerTable(items, filterText = '') {
-    const tbody = document.getElementById('docsTableBody');
-    if (!tbody) return;
-
-    const filtered = items.filter(item => {
-      if (!filterText) return true;
-      const title = item.title || item.displayName || '';
-      return item.name.toLowerCase().includes(filterText) ||
-             title.toLowerCase().includes(filterText) ||
-             item.path.toLowerCase().includes(filterText) ||
-             item.type.toLowerCase().includes(filterText);
-    });
-
-    if (!filtered.length) {
-      tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted py-4">No matching items found.</td></tr>`;
-      return;
-    }
-
-    const sorted = [...filtered].sort((a, b) => {
-      if (a.isDir !== b.isDir) return a.isDir ? -1 : 1;
-      return a.path.localeCompare(b.path);
-    });
-
-    let html = '';
-    sorted.forEach(item => {
-      const isDir = item.isDir;
-      const title = item.title || item.displayName || item.name;
-      const icon = isDir
-        ? '<i class="bi bi-folder-fill text-warning me-2"></i>'
-        : (item.name.endsWith('.md')
-            ? '<i class="bi bi-file-earmark-code text-success me-2"></i>'
-            : (item.name.endsWith('.txt')
-                ? '<i class="bi bi-file-earmark-text text-primary me-2"></i>'
-                : '<i class="bi bi-file-earmark text-secondary me-2"></i>'));
-
-      const typeBadge = isDir
-        ? `<span class="pv-badge pv-badge-dir">Directory</span>`
-        : (item.name.endsWith('.md')
-            ? `<span class="pv-badge pv-badge-md">Markdown</span>`
-            : (item.name.endsWith('.txt')
-                ? `<span class="pv-badge pv-badge-txt">Plain Text</span>`
-                : `<span class="pv-badge pv-badge-other">${item.type}</span>`));
-
-      const pathDisplay = isDir
-        ? `<strong>${title}</strong> <span class="text-muted small">(${item.path}/)</span>`
-        : `<a href="#doc=${encodeURIComponent(item.path)}" onclick="loadMarkdownDocument('${item.path}')" class="text-decoration-none fw-medium text-primary">${title}</a> <span class="text-muted small">(${item.path})</span>`;
-
-      html += `
-        <tr>
-          <td>${icon} ${pathDisplay}</td>
-          <td>${typeBadge}</td>
-          <td class="text-nowrap small text-muted">${item.sizeFormatted}</td>
-          <td class="text-nowrap small text-muted">${item.mtime}</td>
-        </tr>
-      `;
-    });
-
-    tbody.innerHTML = html;
-  }
-
-  window.toggleExplorerTreeNode = function (rowElement) {
-    const parentNode = rowElement.closest('.pv-tree-node');
-    if (!parentNode) return;
-    const childrenContainer = parentNode.querySelector(':scope > .pv-tree-children');
-    const caret = rowElement.querySelector('.pv-tree-toggle');
-    if (childrenContainer) {
-      const isCollapsed = childrenContainer.classList.toggle('collapsed');
-      if (caret) caret.classList.toggle('expanded', !isCollapsed);
-    }
-  };
 
   // Dynamic Docs API Fetcher & Synchronizer
   async function fetchLiveDocs() {
-    const icon = document.getElementById('refreshIcon');
-    const statusText = document.getElementById('docsLiveStatus');
-
-    if (icon) icon.classList.add('spin-animation');
-    if (statusText) statusText.textContent = 'Updating...';
-
     try {
       const response = await fetch('/api/docs?t=' + Date.now());
       if (!response.ok) throw new Error('API returned status ' + response.status);
       const manifest = await response.json();
       updateDocsUI(manifest);
       lastManifestSignature = manifestSignature(manifest);
-      setSyncStatus('Live Synced', true);
       console.log('✅ Real-time docs enumerated from /api/docs:', manifest.stats);
     } catch (err) {
       try {
@@ -942,7 +695,6 @@
           const manifest = await jsonRes.json();
           updateDocsUI(manifest);
           lastManifestSignature = manifestSignature(manifest);
-          setSyncStatus('Manifest Synced', true);
           return;
         }
       } catch (e2) {}
@@ -950,11 +702,6 @@
       if (window.DOCS_MANIFEST) {
         updateDocsUI(window.DOCS_MANIFEST);
         lastManifestSignature = manifestSignature(window.DOCS_MANIFEST);
-        setSyncStatus('Preloaded', true);
-      }
-    } finally {
-      if (icon) {
-        setTimeout(() => icon.classList.remove('spin-animation'), 500);
       }
     }
   }
@@ -976,18 +723,6 @@
     return `${stats.totalItems || manifest.items.length}:${stats.totalFiles || ''}:${maxTs}`;
   }
 
-  function setSyncStatus(text, ok = true) {
-    const statusText = document.getElementById('docsLiveStatus');
-    const badge = document.getElementById('docsLiveBadge');
-    if (statusText) statusText.textContent = text;
-    if (badge) {
-      badge.classList.toggle('bg-success-subtle', ok);
-      badge.classList.toggle('text-success', ok);
-      badge.classList.toggle('bg-warning-subtle', !ok);
-      badge.classList.toggle('text-warning', !ok);
-    }
-  }
-
   async function pollDocsForChanges() {
     // Skip work while the tab is hidden to avoid pointless traffic.
     if (document.visibilityState === 'hidden') return;
@@ -1001,18 +736,9 @@
       // A new file/folder (or edit) was detected — refresh the whole UI.
       lastManifestSignature = signature;
       updateDocsUI(manifest);
-      const stats = manifest.stats || {};
-      setSyncStatus(`Auto-synced · ${stats.totalFiles || 0} files`, true);
-      console.log('🔄 Docs changed on disk — navigation updated automatically:', stats);
-
-      // Brief visual pulse on the refresh control as feedback.
-      const icon = document.getElementById('refreshIcon');
-      if (icon) {
-        icon.classList.add('spin-animation');
-        setTimeout(() => icon.classList.remove('spin-animation'), 800);
-      }
+      console.log('🔄 Docs changed on disk — navigation updated automatically:', manifest.stats || {});
     } catch (err) {
-      setSyncStatus('Sync paused', false);
+      // Sync paused — retried automatically on the next poll.
     }
   }
 
@@ -1025,7 +751,7 @@
     });
   }
 
-  function initDocsExplorer() {
+  function initDocsSync() {
     if (window.DOCS_MANIFEST) {
       updateDocsUI(window.DOCS_MANIFEST);
     }
@@ -1034,45 +760,6 @@
       fetchLiveDocs();
       startAutoSync();
     }
-
-    const btnRefresh = document.getElementById('btnRefreshDocs');
-    if (btnRefresh) {
-      btnRefresh.addEventListener('click', () => fetchLiveDocs());
-    }
-
-    const searchInput = document.getElementById('docsSearchInput');
-    if (searchInput) {
-      searchInput.addEventListener('input', () => {
-        const q = searchInput.value.trim().toLowerCase();
-        if (currentDocsManifest) {
-          renderDocsExplorerTree(currentDocsManifest.tree, q);
-          renderDocsExplorerTable(currentDocsManifest.items || [], q);
-        }
-      });
-    }
-
-    const btnTree = document.getElementById('btnViewTree');
-    const btnTable = document.getElementById('btnViewTable');
-    const treeView = document.getElementById('docsTreeView');
-    const tableView = document.getElementById('docsTableView');
-
-    if (btnTree && btnTable && treeView && tableView) {
-      btnTree.addEventListener('click', () => {
-        btnTree.classList.add('active');
-        btnTable.classList.remove('active');
-        treeView.classList.remove('d-none');
-        tableView.classList.add('d-none');
-        activeDocsView = 'tree';
-      });
-
-      btnTable.addEventListener('click', () => {
-        btnTable.classList.add('active');
-        btnTree.classList.remove('active');
-        tableView.classList.remove('d-none');
-        treeView.classList.add('d-none');
-        activeDocsView = 'table';
-      });
-    }
   }
 
   /* ── Init ─────────────────────────────────────────────────── */
@@ -1080,7 +767,7 @@
     initBackToTop();
     initSearch();
     initSidebarControls();
-    initDocsExplorer();
+    initDocsSync();
 
     // Deep link check on load & listen to hash changes
     handleUrlHash();
